@@ -1,0 +1,4 @@
+lient	Tempo totale	Durata round	Aggregazione server
+48	169.480 s	16.948 s	352 s
+96	173.000 s	17.300 s	704 s
+192	180.050 s	18.005 s	1.409 s

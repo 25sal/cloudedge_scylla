@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520">
+<rect width="100%" height="100%" fill="white"/>
+<text x="500" y="34" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="bold">Durata totale applicazione</text>
+<text x="22" y="245" transform="rotate(-90 22 245)" text-anchor="middle" font-family="sans-serif" font-size="13">Secondi simulati</text>
+<line x1="90" y1="415.0" x2="800" y2="415.0" stroke="#e5e7eb"/>
+<text x="80" y="419.0" text-anchor="end" font-family="sans-serif" font-size="11">0</text>
+<line x1="90" y1="347.0" x2="800" y2="347.0" stroke="#e5e7eb"/>
+<text x="80" y="351.0" text-anchor="end" font-family="sans-serif" font-size="11">41420</text>
+<line x1="90" y1="279.0" x2="800" y2="279.0" stroke="#e5e7eb"/>
+<text x="80" y="283.0" text-anchor="end" font-family="sans-serif" font-size="11">82840</text>
+<line x1="90" y1="211.0" x2="800" y2="211.0" stroke="#e5e7eb"/>
+<text x="80" y="215.0" text-anchor="end" font-family="sans-serif" font-size="11">124260</text>
+<line x1="90" y1="143.0" x2="800" y2="143.0" stroke="#e5e7eb"/>
+<text x="80" y="147.0" text-anchor="end" font-family="sans-serif" font-size="11">165680</text>
+<line x1="90" y1="75.0" x2="800" y2="75.0" stroke="#e5e7eb"/>
+<text x="80" y="79.0" text-anchor="end" font-family="sans-serif" font-size="11">207100</text>
+<text x="208.3" y="438" text-anchor="middle" font-family="sans-serif" font-size="10">48</text>
+<rect x="149.2" y="136.8" width="94.7" height="278.2" fill="#2563eb"/>
+<text x="196.5" y="131.8" text-anchor="middle" font-family="sans-serif" font-size="10">169480</text>
+<text x="445.0" y="438" text-anchor="middle" font-family="sans-serif" font-size="10">96</text>
+<rect x="385.8" y="131.0" width="94.7" height="284.0" fill="#2563eb"/>
+<text x="433.2" y="126.0" text-anchor="middle" font-family="sans-serif" font-size="10">173000</text>
+<text x="681.7" y="438" text-anchor="middle" font-family="sans-serif" font-size="10">192</text>
+<rect x="622.5" y="119.4" width="94.7" height="295.6" fill="#2563eb"/>
+<text x="669.8" y="114.4" text-anchor="middle" font-family="sans-serif" font-size="10">180050</text>
+<rect x="825" y="66" width="12" height="12" fill="#2563eb"/>
+<text x="843" y="77" font-family="sans-serif" font-size="11">Applicazione</text>
+</svg>

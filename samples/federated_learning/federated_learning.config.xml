@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bsim:definitions xmlns:bsim="http://bsim.hpi.uni-potsdam.de/scylla/simModel" id="federated-learning-config-definitions" targetNamespace="http://www.hpi.de">
+  <bsim:simulationConfiguration id="federated-learning-config" processRef="federated_learning" processInstances="1" startDateTime="2025-01-01T00:00:00.000+00:00" randomSeed="42">
+    <bsim:startEvent id="StartEvent_1"><bsim:arrivalRate timeUnit="SECONDS"><bsim:exponentialDistribution><bsim:mean>500</bsim:mean></bsim:exponentialDistribution></bsim:arrivalRate></bsim:startEvent>
+    <bsim:subProcess id="round_loop">
+      <bsim:task id="client_round" name="Client training (48 parallel clients)">
+        <bsim:affinity><bsim:history task="client_round" relation="affinity" mode="hard" /></bsim:affinity>
+        <bsim:resources><bsim:resource id="client" amount="1" /></bsim:resources>
+        <bsim:attribute key="numInstructions" value="36509630881" />
+        <bsim:attribute key="txMB" value="0.04" />
+      </bsim:task>
+      <bsim:task id="server_round" name="Server aggregation">
+        <bsim:resources><bsim:resource id="server" amount="1" /></bsim:resources>
+        <bsim:attribute key="numInstructions" value="175246228228.8" />
+        <bsim:attribute key="rxMB" value="1.92" />
+      </bsim:task>
+    </bsim:subProcess>
+  </bsim:simulationConfiguration>
+</bsim:definitions>

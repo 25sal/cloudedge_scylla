@@ -9,7 +9,9 @@ import de.hpi.bpt.scylla.logger.DebugLogger;
 import de.hpi.bpt.scylla.logger.ProcessNodeInfo;
 import de.hpi.bpt.scylla.logger.ProcessNodeTransitionType;
 import de.hpi.bpt.scylla.model.process.ProcessModel;
+import de.hpi.bpt.scylla.model.process.node.MultiInstanceInfo;
 import de.hpi.bpt.scylla.model.process.node.TaskType;
+import de.hpi.bpt.scylla.plugin.multiinstance.MultiInstanceTaskFork;
 import de.hpi.bpt.scylla.plugin_type.simulation.event.TaskEnableEventPluggable;
 import de.hpi.bpt.scylla.simulation.ProcessInstance;
 import de.hpi.bpt.scylla.simulation.ProcessSimulationComponents;
@@ -47,6 +49,15 @@ public class TaskEnableEvent extends TaskEvent {
 
         ProcessModel subProcess = processModel.getSubProcesses().get(nodeId);
         TaskType type = processModel.getTasks().get(nodeId);
+
+        // Multi-instance tasks (not sub-processes, see MultiInstanceSubprocessPlugin): fork N
+        // independent instances instead of enabling a single one. This must happen before any
+        // resource polling below, so it is done here directly rather than through a plugin hook.
+        MultiInstanceInfo multiInstanceInfo = processModel.getMultiInstanceActivities().get(nodeId);
+        if (subProcess == null && multiInstanceInfo != null && getMultiInstanceIndex() == null) {
+            MultiInstanceTaskFork.fork(this, processInstance, multiInstanceInfo);
+            return;
+        }
 
         String message = null;
         if (subProcess != null) {
@@ -117,7 +128,9 @@ public class TaskEnableEvent extends TaskEvent {
     protected TaskBeginEvent createBeginEvent() {
         SimulationModel model = (SimulationModel) getModel();
         TimeInstant currentSimulationTime = model.presentTime();
-    	return new TaskBeginEvent(model, source, currentSimulationTime, pSimComponents, processInstance, nodeId);
+        TaskBeginEvent event = new TaskBeginEvent(model, source, currentSimulationTime, pSimComponents, processInstance, nodeId);
+        event.inheritMultiInstanceIndex(this);
+        return event;
     }
 
     @Override

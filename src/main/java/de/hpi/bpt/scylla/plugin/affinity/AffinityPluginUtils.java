@@ -40,7 +40,8 @@ final class AffinityPluginUtils {
     /** @return simulated date time, process instance and task of the event */
     static String context(SimulationModel model, ScyllaEvent event) {
         return DateTimeUtils.getDateTime(model.presentTime()) + " " + event.getProcessInstance().getName()
-                + " task '" + event.getDisplayName() + "'";
+                + " task '" + event.getDisplayName() + "'"
+                + (event.getMultiInstanceIndex() == null ? "" : " instance " + event.getMultiInstanceIndex());
     }
 
     @SuppressWarnings("unchecked")

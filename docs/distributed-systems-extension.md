@@ -19,7 +19,9 @@ point.
 |---|---|
 | `plugin_type/simulation/resource/ResourceTupleRankingPluggable` | New entry point. Plugins receive the candidate resource tuples of an event (already matched on resource types, amounts and timetables, default order first) and return them filtered and/or reordered. The first tuple is assigned; an empty list means the task waits. Implementations must be side-effect free, because ranking is also evaluated when only checking availability. |
 | `simulation/QueueManager` | Calls the new entry point after the default last-access sort. When no tuple is chosen, the resources polled from the queues are now put back (new helper `returnToQueues`). |
-| `META-INF/plugins/plugins_list` | Registers `de.hpi.bpt.scylla.plugin.affinity` (the `resourcecost` package was already listed). |
+| `META-INF/plugins/plugins_list` | Registers `de.hpi.bpt.scylla.plugin.affinity` and `de.hpi.bpt.scylla.plugin.multiinstance` (the `resourcecost` package was already listed). |
+| `TaskEnableEvent` | Forks multi-instance tasks instead of polling one resource; see §1.4. |
+| `ScyllaEvent` | `multiInstanceIndex` field (0-based instance number within a multi-instance activity's forks) with `get/set/inheritMultiInstanceIndex`, used by the `multiinstance` and `affinity` plugins. |
 
 The `QueueManager` change also fixes a latent bug: the existing "no matching resource tuple" branch returned `null`
 without returning the polled resources to their queues, which removed them from the simulation. Hard affinity rules
@@ -69,7 +71,7 @@ T = ( T_cpu^p + T_io^p + T_net^p )^(1/p)
 | `AffinitySCParserPlugin` | Parses and validates `<affinity>` rules of tasks. |
 | `AffinityHistoryPlugin` | Task-begin plugin that records which resources executed each task of a process instance. |
 | `AffinityRankingPlugin` | Implements `ResourceTupleRankingPluggable`: removes candidates that violate a hard rule and orders the rest by the summed weight of satisfied soft rules. Equal scores keep the default order. |
-| `AffinityRule`, `AffinityHistory`, `AffinityPluginUtils` | Rule model, per-process-instance history (weakly keyed, so it disappears with the process instance), helpers. |
+| `AffinityRule`, `AffinityHistory`, `AffinityPluginUtils` | Rule model, multi-instance history scoped to the root process instance, process model and instance index, helpers. |
 
 Rule semantics:
 
@@ -78,8 +80,41 @@ Rule semantics:
 - `relation` is `affinity` (prefer / require the target) or `antiAffinity` (avoid / forbid it).
 - `mode="hard"` removes violating candidates. `mode="soft"` adds `weight` to the score of satisfying candidates.
 - A history rule does not apply until its reference task has started in that process instance.
+- History is keyed by **root process instance** (the ancestor with no parent, stable across sub-process/loop-round
+  instances created along the way) and, if the event belongs to a forked instance of a multi-instance activity, by
+  its **multi-instance index** (`ScyllaEvent.getMultiInstanceIndex()`, 0-based, assigned by the `multiinstance`
+  plugin, see §1.4). Events without a multi-instance index keep the original process-instance-wide history. For
+  events with an index, both the referenced-task and previous-task histories belong only to that index, within the
+  same root process instance and process-model scope. An explicit self-reference is intended to keep instance `#7`
+  on the same resource across separate activations (e.g. rounds of a loop), while a plain
+  (non-multi-instance) sibling activity keeps the original process-instance-wide history. A counting barrier and
+  round control are not supplied by affinity; see the `multiinstance` plugin (§1.4) for those.
 - Parse-time validation: unknown resources, instances or tasks; bad `mode`, `relation` or `weight`; and a positive
   resource rule on a type the task does not use (it could never be satisfied and would block the task forever).
+
+### 1.4 Plugin `multiinstance` (multi-instance activities)
+
+`<bpmn:multiInstanceLoopCharacteristics>` is parsed into a `MultiInstanceInfo` (cardinality, `isSequential`) kept on
+the `ProcessModel`. Multi-instance execution is experimental. The plugin and event core cooperate to implement fork/join
+and loop-round semantics:
+
+| Class | Role |
+|---|---|
+| `TaskEnableEvent` (core) | If the enabled node is a multi-instance task and this is not already a forked instance, delegates to `MultiInstanceTaskFork.fork(...)` instead of the normal single-instance resource polling. |
+| `MultiInstanceTaskFork` | For a parallel task, schedules one `TaskEnableEvent` per instance (0‥cardinality-1), each tagged with its `multiInstanceIndex`, at the same simulation time. For a sequential task, schedules only instance 0; later instances are created on demand. |
+| `MultiInstanceJoinPlugin` (task-terminate plugin) | For a sequential task, schedules the next instance until the last terminates. For a parallel task, counts completions and lets the last terminating instance build the continuation. The core avoids constructing a default successor for each instance. |
+| `MultiInstanceSubprocessTBPlugin` / `MultiInstanceSubprocessEEPlugin` (task-begin / BPMN-end-event plugins) | Implement a sequential multi-instance **sub-process** (e.g. a loop of `n` rounds): on begin, hold the default continuation and start round 0 as a child process instance; on that child's end event, either start the next round or, once all rounds are done, release the held continuation into the parent flow. |
+| `MultiInstancePluginUtils` | Shared bookkeeping (parallel-completion counters, round index, held events, root-process-instance lookup), weakly keyed by process instance. |
+
+This plugin is what the sample `samples/federated_learning/federated_learning.bpmn` relies on: a sequential
+multi-instance sub-process (`round_loop`, cardinality 10) containing a parallel multi-instance task (`client_round`,
+cardinality 48, one instance per client resource) followed by a plain `server_round` task. Its explicit self-affinity
+rule retains the mapping from client instance `#k` to its resource across rounds. An end-to-end run of this sample
+verified 480 client starts and completions, 10 server starts and completions, 48 distinct stable client mappings,
+barrier and round ordering, and one process completion. XES start and completion events carry the zero-based
+`scylla:multiInstanceIndex` attribute. This does not establish support for arbitrary BPMN: parallel multi-instance
+subprocesses are rejected, and overlapping activations of the same multi-instance activity and cancellation have not
+been verified.
 
 ## 2. Configuration
 

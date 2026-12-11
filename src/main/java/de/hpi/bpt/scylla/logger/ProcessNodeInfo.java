@@ -20,6 +20,7 @@ public class ProcessNodeInfo {
     private String taskName;
     private Set<String> resources;
     private ProcessNodeTransitionType transition;
+    private Integer multiInstanceIndex;
     private Map<String, Object> dataObjectField; //holds for each processed Node (and so each field) the generated values of one specific instance
 
     /**
@@ -89,5 +90,13 @@ public class ProcessNodeInfo {
 
     public Integer getId(){
         return id;
+    }
+
+    public Integer getMultiInstanceIndex() {
+        return multiInstanceIndex;
+    }
+
+    public void setMultiInstanceIndex(Integer multiInstanceIndex) {
+        this.multiInstanceIndex = multiInstanceIndex;
     }
 }

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FederatedLearning" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="federated_learning" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="Federated learning starts">
+      <bpmn:outgoing>Flow_start_rounds</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:subProcess id="round_loop" name="Federated round (10 sequential rounds)">
+      <bpmn:incoming>Flow_start_rounds</bpmn:incoming>
+      <bpmn:outgoing>Flow_rounds_end</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics isSequential="true">
+        <bpmn:loopCardinality xsi:type="bpmn:tFormalExpression">10</bpmn:loopCardinality>
+      </bpmn:multiInstanceLoopCharacteristics>
+      <bpmn:startEvent id="Round_Start">
+        <bpmn:outgoing>Flow_round_start_clients</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:task id="client_round" name="Client training (48 parallel clients)">
+        <bpmn:incoming>Flow_round_start_clients</bpmn:incoming>
+        <bpmn:outgoing>Flow_clients_server</bpmn:outgoing>
+        <bpmn:multiInstanceLoopCharacteristics isSequential="false">
+          <bpmn:loopCardinality xsi:type="bpmn:tFormalExpression">48</bpmn:loopCardinality>
+        </bpmn:multiInstanceLoopCharacteristics>
+      </bpmn:task>
+      <bpmn:task id="server_round" name="Server aggregation">
+        <bpmn:incoming>Flow_clients_server</bpmn:incoming>
+        <bpmn:outgoing>Flow_server_round_end</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:endEvent id="Round_End">
+        <bpmn:incoming>Flow_server_round_end</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_round_start_clients" sourceRef="Round_Start" targetRef="client_round" />
+      <bpmn:sequenceFlow id="Flow_clients_server" sourceRef="client_round" targetRef="server_round" />
+      <bpmn:sequenceFlow id="Flow_server_round_end" sourceRef="server_round" targetRef="Round_End" />
+    </bpmn:subProcess>
+    <bpmn:endEvent id="EndEvent_1" name="Federated learning completed">
+      <bpmn:incoming>Flow_rounds_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_start_rounds" sourceRef="StartEvent_1" targetRef="round_loop" />
+    <bpmn:sequenceFlow id="Flow_rounds_end" sourceRef="round_loop" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FederatedLearning">
+    <bpmndi:BPMNPlane id="BPMNPlane_FederatedLearning" bpmnElement="federated_learning">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="80" y="212" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="round_loop_di" bpmnElement="round_loop" isExpanded="true">
+        <dc:Bounds x="180" y="80" width="660" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Round_Start_di" bpmnElement="Round_Start">
+        <dc:Bounds x="220" y="212" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="client_round_di" bpmnElement="client_round">
+        <dc:Bounds x="330" y="190" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="server_round_di" bpmnElement="server_round">
+        <dc:Bounds x="560" y="190" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Round_End_di" bpmnElement="Round_End">
+        <dc:Bounds x="760" y="212" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="930" y="212" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_start_rounds_di" bpmnElement="Flow_start_rounds">
+        <di:waypoint x="116" y="230" />
+        <di:waypoint x="180" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_round_start_clients_di" bpmnElement="Flow_round_start_clients">
+        <di:waypoint x="256" y="230" />
+        <di:waypoint x="330" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_clients_server_di" bpmnElement="Flow_clients_server">
+        <di:waypoint x="480" y="230" />
+        <di:waypoint x="560" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_server_round_end_di" bpmnElement="Flow_server_round_end">
+        <di:waypoint x="710" y="230" />
+        <di:waypoint x="760" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rounds_end_di" bpmnElement="Flow_rounds_end">
+        <di:waypoint x="840" y="230" />
+        <di:waypoint x="930" y="230" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

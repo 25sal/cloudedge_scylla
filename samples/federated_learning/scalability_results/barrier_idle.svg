@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520">
+<rect width="100%" height="100%" fill="white"/>
+<text x="500" y="34" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="bold">Attesa media client alla barriera</text>
+<text x="22" y="245" transform="rotate(-90 22 245)" text-anchor="middle" font-family="sans-serif" font-size="13">Secondi simulati</text>
+<line x1="90" y1="415.0" x2="800" y2="415.0" stroke="#e5e7eb"/>
+<text x="80" y="419.0" text-anchor="end" font-family="sans-serif" font-size="11">0</text>
+<line x1="90" y1="347.0" x2="800" y2="347.0" stroke="#e5e7eb"/>
+<text x="80" y="351.0" text-anchor="end" font-family="sans-serif" font-size="11">2120</text>
+<line x1="90" y1="279.0" x2="800" y2="279.0" stroke="#e5e7eb"/>
+<text x="80" y="283.0" text-anchor="end" font-family="sans-serif" font-size="11">4240</text>
+<line x1="90" y1="211.0" x2="800" y2="211.0" stroke="#e5e7eb"/>
+<text x="80" y="215.0" text-anchor="end" font-family="sans-serif" font-size="11">6360</text>
+<line x1="90" y1="143.0" x2="800" y2="143.0" stroke="#e5e7eb"/>
+<text x="80" y="147.0" text-anchor="end" font-family="sans-serif" font-size="11">8480</text>
+<line x1="90" y1="75.0" x2="800" y2="75.0" stroke="#e5e7eb"/>
+<text x="80" y="79.0" text-anchor="end" font-family="sans-serif" font-size="11">10600</text>
+<text x="125.5" y="438" text-anchor="middle" font-family="sans-serif" font-size="10">1</text>
+<rect x="98.9" y="119.8" width="14.2" height="295.2" fill="#2563eb"/>
+<rect x="116.6" y="119.8" width="14.2" height="295.2" fill="#dc2626"/>
+<rect x="134.4" y="119.8" width="14.2" height="295.2" fill="#059669"/>
+<text x="196.5" y="438" text-anchor="middle" font-family="sans-serif" font-size="10">2</text>
+<rect x="169.9" y="119.8" width="14.2" height="295.2" fill="#2563eb"/>
+<rect x="187.6" y="119.8" width="14.2" height="295.2" fill="#dc2626"/>
+<rect x="205.4" y="119.8" width="14.2" height="295.2" fill="#059669"/>
+<text x="267.5" y="438" text-anchor="middle" font-family="sans-serif" font-size="10">3</text>
+<rect x="240.9" y="119.8" width="14.2" height="295.2" fill="#2563eb"/>
+<rect x="258.6" y="119.8" width="14.2" height="295.2" fill="#dc2626"/>
+<rect x="276.4" y="119.8" width="14.2" height="295.2" fill="#059669"/>
+<text x="338.5" y="438" text-anchor="middle" font-family="sans-serif" font-size="10">4</text>
+<rect x="311.9" y="119.8" width="14.2" height="295.2" fill="#2563eb"/>
+<rect x="329.6" y="119.8" width="14.2" height="295.2" fill="#dc2626"/>
+<rect x="347.4" y="119.8" width="14.2" height="295.2" fill="#059669"/>
+<text x="409.5" y="438" text-anchor="middle" font-family="sans-serif" font-size="10">5</text>
+<rect x="382.9" y="119.8" width="14.2" height="295.2" fill="#2563eb"/>
+<rect x="400.6" y="119.8" width="14.2" height="295.2" fill="#dc2626"/>
+<rect x="418.4" y="119.8" width="14.2" height="295.2" fill="#059669"/>
+<text x="480.5" y="438" text-anchor="middle" font-family="sans-serif" font-size="10">6</text>
+<rect x="453.9" y="119.8" width="14.2" height="295.2" fill="#2563eb"/>
+<rect x="471.6" y="119.8" width="14.2" height="295.2" fill="#dc2626"/>
+<rect x="489.4" y="119.8" width="14.2" height="295.2" fill="#059669"/>
+<text x="551.5" y="438" text-anchor="middle" font-family="sans-serif" font-size="10">7</text>
+<rect x="524.9" y="119.8" width="14.2" height="295.2" fill="#2563eb"/>
+<rect x="542.6" y="119.8" width="14.2" height="295.2" fill="#dc2626"/>
+<rect x="560.4" y="119.8" width="14.2" height="295.2" fill="#059669"/>
+<text x="622.5" y="438" text-anchor="middle" font-family="sans-serif" font-size="10">8</text>
+<rect x="595.9" y="119.8" width="14.2" height="295.2" fill="#2563eb"/>
+<rect x="613.6" y="119.8" width="14.2" height="295.2" fill="#dc2626"/>
+<rect x="631.4" y="119.8" width="14.2" height="295.2" fill="#059669"/>
+<text x="693.5" y="438" text-anchor="middle" font-family="sans-serif" font-size="10">9</text>
+<rect x="666.9" y="119.8" width="14.2" height="295.2" fill="#2563eb"/>
+<rect x="684.6" y="119.8" width="14.2" height="295.2" fill="#dc2626"/>
+<rect x="702.4" y="119.8" width="14.2" height="295.2" fill="#059669"/>
+<text x="764.5" y="438" text-anchor="middle" font-family="sans-serif" font-size="10">10</text>
+<rect x="737.9" y="119.8" width="14.2" height="295.2" fill="#2563eb"/>
+<rect x="755.6" y="119.8" width="14.2" height="295.2" fill="#dc2626"/>
+<rect x="773.4" y="119.8" width="14.2" height="295.2" fill="#059669"/>
+<rect x="825" y="66" width="12" height="12" fill="#2563eb"/>
+<text x="843" y="77" font-family="sans-serif" font-size="11">48 client</text>
+<rect x="825" y="90" width="12" height="12" fill="#dc2626"/>
+<text x="843" y="101" font-family="sans-serif" font-size="11">96 client</text>
+<rect x="825" y="114" width="12" height="12" fill="#059669"/>
+<text x="843" y="125" font-family="sans-serif" font-size="11">192 client</text>
+</svg>

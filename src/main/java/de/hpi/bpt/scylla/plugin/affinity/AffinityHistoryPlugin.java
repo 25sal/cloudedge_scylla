@@ -23,7 +23,7 @@ public class AffinityHistoryPlugin extends TaskBeginEventPluggable {
         if (tuple == null || tuple.getResourceObjects().isEmpty()) {
             return;
         }
-        AffinityHistory.of(processInstance).record(event.getNodeId(), tuple.getResourceObjects());
+        AffinityHistory.of(processInstance, event.getMultiInstanceIndex()).record(event.getNodeId(), tuple.getResourceObjects());
         DebugLogger.log(AffinityPluginUtils.LOG_PREFIX + AffinityPluginUtils.context((SimulationModel) event.getModel(), event)
                 + ": recorded in history, executed by " + AffinityPluginUtils.describe(tuple));
     }

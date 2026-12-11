@@ -89,6 +89,7 @@ public class TaskBeginEvent extends TaskEvent {
 
             ScyllaEvent event = new TaskTerminateEvent(model, source, currentSimulationTime, pSimComponents,
                     processInstance, nodeId);
+            event.inheritMultiInstanceIndex(this);
             TimeSpan timeSpan = new TimeSpan(duration, unit);
 
             ResourceObjectTuple tuple = processInstance.getAssignedResources().get(source);
@@ -131,6 +132,7 @@ public class TaskBeginEvent extends TaskEvent {
 
         ProcessNodeInfo info = new ProcessNodeInfo(nodeId, processScopeNodeId, source, timestamp, taskName, resources,
                 transition);
+        info.setMultiInstanceIndex(getMultiInstanceIndex());
         model.addNodeInfo(processModel, processInstance, info);
     }
 }

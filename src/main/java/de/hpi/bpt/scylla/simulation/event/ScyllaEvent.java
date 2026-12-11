@@ -29,6 +29,13 @@ public abstract class ScyllaEvent extends Event<ProcessInstance> {
 
     protected String source;
     protected TimeInstant simulationTimeOfSource;
+    /**
+     * Index (0-based) of this event within the forked instances of a multi-instance activity.
+     * Set explicitly by the multi-instance plugin when forking; propagated only within the
+     * enable/begin/terminate lifecycle of that same forked instance, never across a join into
+     * the following, non multi-instance flow.
+     */
+    private Integer multiInstanceIndex;
 
     protected ProcessSimulationComponents pSimComponents;
     protected ProcessInstance processInstance;
@@ -117,6 +124,31 @@ public abstract class ScyllaEvent extends Event<ProcessInstance> {
 
     public String getSource() {
         return source;
+    }
+
+    /**
+     * Index (0-based) of this event within the forked instances of a multi-instance activity,
+     * or {@code null} if this event does not belong to a multi-instance fork.
+     */
+    public Integer getMultiInstanceIndex() {
+        return multiInstanceIndex;
+    }
+
+    /** Assigned by the multi-instance plugin when forking an instance of a multi-instance activity. */
+    public void setMultiInstanceIndex(Integer multiInstanceIndex) {
+        this.multiInstanceIndex = multiInstanceIndex;
+    }
+
+    /**
+     * Propagates the multi-instance index from an event to the next event of the same forked
+     * instance's own enable/begin/terminate lifecycle (e.g. begin event inheriting from its
+     * enable event). Must not be used for propagation across process flow, i.e. to the events
+     * following a multi-instance activity.
+     */
+    public void inheritMultiInstanceIndex(ScyllaEvent parent) {
+        if (multiInstanceIndex == null) {
+            multiInstanceIndex = parent.multiInstanceIndex;
+        }
     }
 
     public TimeInstant getSimulationTimeOfSource() {

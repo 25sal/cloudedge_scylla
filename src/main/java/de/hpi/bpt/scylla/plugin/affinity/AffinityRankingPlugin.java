@@ -34,7 +34,8 @@ public class AffinityRankingPlugin extends ResourceTupleRankingPluggable {
         String prefix = AffinityPluginUtils.LOG_PREFIX;
         DebugLogger.log(prefix + AffinityPluginUtils.context(model, event) + ": ranking " + candidates.size()
                 + " candidate(s) with " + rules.size() + " rule(s)");
-        List<ResourceObjectTuple> ranked = order(candidates, rules, AffinityHistory.find(event.getProcessInstance()),
+        List<ResourceObjectTuple> ranked = order(candidates, rules,
+                AffinityHistory.find(event.getProcessInstance(), event.getMultiInstanceIndex()),
                 line -> DebugLogger.log(prefix + "  " + line));
         DebugLogger.log(prefix + "  result: " + (ranked.isEmpty() ? "no admissible resource, task has to wait"
                 : AffinityPluginUtils.describeAll(ranked)));

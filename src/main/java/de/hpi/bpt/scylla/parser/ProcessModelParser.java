@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -26,6 +27,7 @@ import de.hpi.bpt.scylla.model.process.node.EventDefinitionType;
 import de.hpi.bpt.scylla.model.process.node.EventType;
 import de.hpi.bpt.scylla.model.process.node.GatewayType;
 import de.hpi.bpt.scylla.model.process.node.MessageFlow;
+import de.hpi.bpt.scylla.model.process.node.MultiInstanceInfo;
 import de.hpi.bpt.scylla.model.process.node.TaskType;
 
 /**
@@ -169,7 +171,7 @@ public class ProcessModelParser extends Parser<ProcessModel> {
         Map<Integer, String> dataObjectReferences = new HashMap<Integer, String>();
         Map<Integer, DataObjectType> dataObjectTypes = new HashMap<Integer, DataObjectType>();
 
-        // TODO parse loop / multi instance elements
+        Map<Integer, de.hpi.bpt.scylla.model.process.node.MultiInstanceInfo> multiInstanceActivities = new HashMap<Integer, de.hpi.bpt.scylla.model.process.node.MultiInstanceInfo>();
 
         Map<Integer, Element> boundaryEvents = new HashMap<Integer, Element>();
         Map<Integer, Element> sequenceFlows = new HashMap<Integer, Element>();
@@ -198,6 +200,9 @@ public class ProcessModelParser extends Parser<ProcessModel> {
                 else if (elementName.equals("subProcess")) {
                     ProcessModel subProcessModel = parseProcess(el, bpmnNamespace, true, commonProcessElements);
                     subProcesses.put(nodeId, subProcessModel);
+                    final int subProcessNodeId = nodeId;
+                    parseMultiInstanceLoopCharacteristics(el, bpmnNamespace, identifier)
+                            .ifPresent(info -> multiInstanceActivities.put(subProcessNodeId, info));
                 }
                 else if (elementName.equals("callActivity")) {
                     String calledElement = el.getAttributeValue("calledElement");
@@ -207,6 +212,9 @@ public class ProcessModelParser extends Parser<ProcessModel> {
                 }
                 else if (elementName.equals("task") || elementName.endsWith("Task")) {
                     tasks.put(nodeId, TaskType.getEnum(el.getName()));
+                    final int taskNodeId = nodeId;
+                    parseMultiInstanceLoopCharacteristics(el, bpmnNamespace, identifier)
+                            .ifPresent(info -> multiInstanceActivities.put(taskNodeId, info));
                     if (elementName.equals("userTask") || elementName.equals("manualTask")) {
                         String[] resourceElementNames = new String[] { "resourceRole", "performer", "humanPerformer",
                             "potentialOwner" };
@@ -517,6 +525,7 @@ public class ProcessModelParser extends Parser<ProcessModel> {
         processModel.setEventDefinitions(eventDefinitions);
         processModel.setCancelActivities(cancelActivities);
         processModel.setReferencesToBoundaryEvents(referencesToBoundaryEvents);
+        processModel.setMultiInstanceActivities(multiInstanceActivities);
 
         processModel.setDataObjectsGraph(dataObjectsGraph);
         processModel.setDataObjectTypes(dataObjectTypes);
@@ -536,6 +545,43 @@ public class ProcessModelParser extends Parser<ProcessModel> {
     }
 
 
+
+    /**
+     * Parses the {@code bpmn:multiInstanceLoopCharacteristics} child of a task or sub-process element, if
+     * present. Only a literal integer {@code loopCardinality} is supported (no expressions/collections).
+     */
+    private Optional<MultiInstanceInfo> parseMultiInstanceLoopCharacteristics(Element el, Namespace bpmnNamespace,
+            String identifier) throws ScyllaValidationException {
+        Element miElement = el.getChild("multiInstanceLoopCharacteristics", bpmnNamespace);
+        if (miElement == null) {
+            return Optional.empty();
+        }
+        Element loopCardinalityElement = miElement.getChild("loopCardinality", bpmnNamespace);
+        if (loopCardinalityElement == null) {
+            throw new ScyllaValidationException(
+                    "multiInstanceLoopCharacteristics of " + identifier + " is missing loopCardinality.");
+        }
+        String loopCardinalityText = loopCardinalityElement.getText().trim();
+        int loopCardinality;
+        try {
+            loopCardinality = Integer.parseInt(loopCardinalityText);
+        }
+        catch (NumberFormatException e) {
+            throw new ScyllaValidationException("loopCardinality of " + identifier
+                    + " must be a literal positive integer, was: " + loopCardinalityText);
+        }
+        if (loopCardinality <= 0) {
+            throw new ScyllaValidationException("loopCardinality of " + identifier
+                    + " must be a literal positive integer, was: " + loopCardinalityText);
+        }
+        String sequentialText = miElement.getAttributeValue("isSequential");
+        if (sequentialText != null && !sequentialText.equals("true") && !sequentialText.equals("false")
+                && !sequentialText.equals("1") && !sequentialText.equals("0")) {
+            throw new ScyllaValidationException("Invalid isSequential of " + identifier + ": " + sequentialText);
+        }
+        boolean isSequential = "true".equals(sequentialText) || "1".equals(sequentialText);
+        return Optional.of(new MultiInstanceInfo(loopCardinality, isSequential));
+    }
 
     private boolean isKnownElement(String name) {
         return name.equals("sequenceFlow") || name.equals("task") || name.endsWith("Task") || name.endsWith("Event")

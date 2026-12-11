@@ -90,6 +90,63 @@ public class AffinityRankingTests {
     }
 
     @Test
+    public void historyIsIsolatedByTokenAndTask() {
+        AffinityHistory histories = new AffinityHistory();
+        AffinityHistory firstToken = histories.forInstance(1);
+        AffinityHistory secondToken = histories.forInstance(2);
+        firstToken.record(7, Collections.singleton(server1));
+        secondToken.record(7, Collections.singleton(server2));
+        firstToken.record(8, Collections.singleton(server3));
+
+        AffinityRule sameTask = AffinityRule.forHistory(true, false, 1, 7, "T7");
+        AffinityRule previous = AffinityRule.forHistory(true, false, 1, null, null);
+        assertEquals(Arrays.asList(server1), resources(AffinityRankingPlugin.order(candidates(),
+                Arrays.asList(sameTask), firstToken)));
+        assertEquals(Arrays.asList(server2), resources(AffinityRankingPlugin.order(candidates(),
+                Arrays.asList(sameTask), secondToken)));
+        assertEquals(Arrays.asList(server3), resources(AffinityRankingPlugin.order(candidates(),
+                Arrays.asList(previous), firstToken)));
+        assertEquals(Arrays.asList(server2), resources(AffinityRankingPlugin.order(candidates(),
+                Arrays.asList(previous), secondToken)));
+        assertTrue(histories.resourcesOf(7).isEmpty());
+        assertTrue(histories.forInstance(99).previous().isEmpty());
+    }
+
+    @Test
+    public void unavailableTokenResourceRemainsHardConstraint() {
+        AffinityHistory histories = new AffinityHistory();
+        histories.forInstance(1).record(7, Collections.singleton(server1));
+        histories.forInstance(2).record(7, Collections.singleton(server2));
+        AffinityRule sameTask = AffinityRule.forHistory(true, false, 1, 7, "T7");
+        List<ResourceObjectTuple> available = Arrays.asList(tuple(server2), tuple(server3));
+        assertTrue(AffinityRankingPlugin.order(available, Arrays.asList(sameTask),
+                histories.forInstance(1)).isEmpty());
+        assertEquals(Arrays.asList(server2), resources(AffinityRankingPlugin.order(available,
+                Arrays.asList(sameTask), histories.forInstance(2))));
+    }
+
+    @Test
+    public void manyTokenHistoriesStayIndependentAcrossRounds() {
+        AffinityHistory histories = new AffinityHistory();
+        AffinityRule sameTask = AffinityRule.forHistory(true, false, 1, 7, "T7");
+        List<ResourceObject> clients = new ArrayList<ResourceObject>();
+        for (int i = 0; i < 48; i++) {
+            ResourceObject client = new ResourceObject("client", "client-" + i);
+            clients.add(client);
+            histories.forInstance(i).record(7, Collections.singleton(client));
+        }
+        for (int round = 0; round < 10; round++) {
+            for (int i = 0; i < 48; i++) {
+                ResourceObject client = clients.get(i);
+                AffinityHistory history = histories.forInstance(i);
+                assertEquals(Arrays.asList(client), resources(AffinityRankingPlugin.order(
+                        Arrays.asList(tuple(client), tuple(server1)), Arrays.asList(sameTask), history)));
+                history.record(7, Collections.singleton(client));
+            }
+        }
+    }
+
+    @Test
     public void higherWeightWins() {
         AffinityRule light = AffinityRule.forResource(false, false, 1, "server", "server1");
         AffinityRule heavy = AffinityRule.forResource(false, false, 5, "server", "server3");

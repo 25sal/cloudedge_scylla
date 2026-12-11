@@ -101,6 +101,10 @@ public class XESLogger extends OutputLoggerPluggable {
                 for (ProcessNodeInfo info : nodeInfoList) {
 
                     XAttributeMap attributeMap = factory.createAttributeMap();
+                    if (info.getMultiInstanceIndex() != null) {
+                        attributeMap.put("scylla:multiInstanceIndex", factory.createAttributeDiscrete(
+                                "scylla:multiInstanceIndex", info.getMultiInstanceIndex(), null));
+                    }
 
                     Set<String> resources = info.getResources();
                     for (String res : resources) {

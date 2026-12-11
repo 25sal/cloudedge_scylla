@@ -48,6 +48,7 @@ public class ProcessModel extends SimulationInput {
     private Map<Integer, Map<EventDefinitionType, Map<String, String>>> eventDefinitions;
     private Map<Integer, Boolean> cancelActivities;
     private Map<Integer, List<Integer>> referencesToBoundaryEvents;
+    private Map<Integer, de.hpi.bpt.scylla.model.process.node.MultiInstanceInfo> multiInstanceActivities = new HashMap<Integer, de.hpi.bpt.scylla.model.process.node.MultiInstanceInfo>();
 
     private Graph<Integer> dataObjectsGraph;
     private Map<Integer, DataObjectType> dataObjectTypes;
@@ -251,6 +252,19 @@ public class ProcessModel extends SimulationInput {
 
     public void setCancelActivities(Map<Integer, Boolean> cancelActivities) {
         this.cancelActivities = cancelActivities;
+    }
+
+    /**
+     * Multi-instance info (loop cardinality, sequential/parallel) of task/sub-process nodes that carry a
+     * {@code bpmn:multiInstanceLoopCharacteristics} element. Nodes without one are absent from the map.
+     */
+    public Map<Integer, de.hpi.bpt.scylla.model.process.node.MultiInstanceInfo> getMultiInstanceActivities() {
+        return multiInstanceActivities;
+    }
+
+    public void setMultiInstanceActivities(
+            Map<Integer, de.hpi.bpt.scylla.model.process.node.MultiInstanceInfo> multiInstanceActivities) {
+        this.multiInstanceActivities = multiInstanceActivities;
     }
 
     public Map<Integer, List<Integer>> getReferencesToBoundaryEvents() {

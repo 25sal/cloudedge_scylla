@@ -95,16 +95,16 @@ public class TaskTerminateEvent extends TaskEvent {
             }
             Integer nextNodeId = idsOfNextNodes.iterator().next();
 
-            List<ScyllaEvent> events = SimulationUtils.createEventsForNextNode(this, pSimComponents, processInstance,
-                    nextNodeId);
-
-            // next event occurs immediately after start event
-            TimeSpan timeSpan = new TimeSpan(0);
-
-            for (ScyllaEvent event : events) {
-                int index = getNewEventIndex();
-                nextEventMap.put(index, event);
-                timeSpanToNextEventMap.put(index, timeSpan);
+            // Multi-instance continuations are created by the join plugin only after the barrier.
+            if (getMultiInstanceIndex() == null || !processModel.getMultiInstanceActivities().containsKey(nodeId)) {
+                List<ScyllaEvent> events = SimulationUtils.createEventsForNextNode(this, pSimComponents, processInstance,
+                        nextNodeId);
+                TimeSpan timeSpan = new TimeSpan(0);
+                for (ScyllaEvent event : events) {
+                    int index = getNewEventIndex();
+                    nextEventMap.put(index, event);
+                    timeSpanToNextEventMap.put(index, timeSpan);
+                }
             }
 
             // unless current one is BPMN timer event with timerDuration
@@ -143,6 +143,7 @@ public class TaskTerminateEvent extends TaskEvent {
 
             ProcessNodeInfo info = new ProcessNodeInfo(nodeId, processScopeNodeId, source, timestamp, taskName, resources,
                     transition);
+            info.setMultiInstanceIndex(getMultiInstanceIndex());
             model.addNodeInfo(processModel, processInstance, info);
         }
     }
